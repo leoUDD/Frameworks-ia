@@ -1,0 +1,7 @@
+{
+  "name": "frameworks-ia",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

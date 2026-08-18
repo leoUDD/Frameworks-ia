@@ -1,0 +1,124 @@
+.marco {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  aspect-ratio: 4 / 3;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+
+  video,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    // Espejo: la cámara frontal se ve más natural invertida.
+    // El canvas se voltea igual para que el recuadro siga la cara.
+    transform: scaleX(-1);
+  }
+
+  canvas {
+    pointer-events: none;
+  }
+}
+
+.cargando {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.75);
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+}
+
+.controles {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+.aviso {
+  display: flex;
+  margin-bottom: 12px;
+}
+
+.pista {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.metricas .metrica {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  .valor {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .etiqueta {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.6;
+  }
+}
+
+.barra {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr 3.5rem;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+
+  .nombre {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pista-barra {
+    height: 8px;
+    background: var(--ion-color-light-shade);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .relleno {
+    height: 100%;
+    border-radius: 4px;
+    // La barra se anima al cambiar de valor; sin esto, con ~4 actualizaciones
+    // por segundo, los saltos se ven bruscos.
+    transition: width 180ms ease-out;
+
+    &.emocion { background: var(--ion-color-primary); }
+    &.sexo    { background: var(--ion-color-tertiary); }
+    &.edad    { background: var(--ion-color-success); }
+  }
+
+  .pct {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+}
+
+.ambiguo .o {
+  font-weight: 400;
+  opacity: 0.55;
+  margin: 0 4px;
+}
