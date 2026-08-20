@@ -1,133 +1,469 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-title>Análisis facial</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="pagina">
 
-<ion-content class="ion-padding">
+  <!-- ============================================================
+       CONTENIDO PRINCIPAL
+       ============================================================ -->
 
-  <!-- Estado / errores -->
-  <ion-text color="danger" *ngIf="error">
-    <p><strong>Error:</strong> {{ error }}</p>
-    <p class="pista">
-      La cámara solo funciona en <code>https</code> o <code>localhost</code>,
-      y requiere permiso del navegador.
-    </p>
-  </ion-text>
+  <div class="contenido-app">
 
-  <ion-chip *ngIf="usandoFallback" color="warning" class="aviso">
-    <ion-label>Usando Haar cascade (YuNet no disponible en este build)</ion-label>
-  </ion-chip>
+    <!-- ============================================================
+         ENCABEZADO
+         ============================================================ -->
 
-  <!-- Video + recuadro -->
-  <div class="marco">
-    <video #video playsinline muted></video>
-    <canvas #overlay></canvas>
+    <div class="encabezado">
 
-    <div class="cargando" *ngIf="!activa">
-      <ion-spinner *ngIf="!error"></ion-spinner>
-      <p>{{ estado }}</p>
+      <div class="icono-app">
+        <ion-icon name="scan-outline"></ion-icon>
+      </div>
+
+      <h1>Análisis facial</h1>
+
+      <p *ngIf="!activa">
+        Inicia la cámara para comenzar<br>
+        el análisis en tiempo real
+      </p>
+
     </div>
-  </div>
 
-  <!-- Controles -->
-  <div class="controles">
-    <ion-button *ngIf="!activa" (click)="iniciar()" [disabled]="!!error && estado !== 'Error'">
-      Iniciar cámara
-    </ion-button>
-    <ion-button *ngIf="activa" color="medium" (click)="detener()">
-      Detener
-    </ion-button>
-  </div>
 
-  <!-- Métricas -->
-  <ion-grid *ngIf="activa" class="metricas">
-    <ion-row>
-      <ion-col size="6">
+    <!-- ============================================================
+         MENSAJES DE ERROR / AVISOS
+         ============================================================ -->
+
+    <div
+      class="mensaje-error"
+      *ngIf="error">
+
+      <ion-icon name="warning-outline"></ion-icon>
+
+      <div>
+        <strong>Error</strong>
+        <p>{{ error }}</p>
+      </div>
+
+    </div>
+
+
+    <div
+      class="mensaje-aviso"
+      *ngIf="usandoFallback">
+
+      <ion-icon name="information-circle-outline"></ion-icon>
+
+      <span>
+        Usando detector facial alternativo
+      </span>
+
+    </div>
+
+
+    <!-- ============================================================
+         CÁMARA
+         ============================================================ -->
+
+    <div class="camera-container">
+
+      <div class="camera-frame">
+
+        <!-- Video real -->
+        <video
+          #video
+          playsinline
+          muted>
+        </video>
+
+        <!-- Recuadro de detección -->
+        <canvas #overlay></canvas>
+
+
+        <!-- Placeholder cuando la cámara está apagada -->
+
+        <div
+          class="camera-placeholder"
+          *ngIf="!activa">
+
+          <div class="camera-placeholder-icon">
+            <ion-icon name="videocam-outline"></ion-icon>
+          </div>
+
+          <p>
+            La cámara se activará<br>
+            al iniciar el análisis
+          </p>
+
+        </div>
+
+
+        <!-- Loading -->
+
+        <div
+          class="camera-loading"
+          *ngIf="
+            !activa &&
+            estado !== 'Detenido' &&
+            estado !== 'Iniciando...'
+          ">
+
+          <ion-spinner></ion-spinner>
+
+          <span>
+            {{ estado }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ============================================================
+         BOTÓN PRINCIPAL
+         ============================================================ -->
+
+    <div class="control-principal">
+
+      <!-- INICIAR -->
+
+      <ion-button
+        *ngIf="!activa"
+        class="boton-iniciar"
+        expand="block"
+        (click)="iniciar()"
+        [disabled]="!!error && estado !== 'Error'">
+
+        <ion-icon
+          slot="start"
+          name="videocam-outline">
+        </ion-icon>
+
+        <span>Iniciar cámara</span>
+
+      </ion-button>
+
+
+      <!-- DETENER -->
+
+      <ion-button
+        *ngIf="activa"
+        class="boton-detener"
+        expand="block"
+        (click)="detener()">
+
+        <ion-icon
+          slot="start"
+          name="stop-circle-outline">
+        </ion-icon>
+
+        <span>Detener análisis</span>
+
+      </ion-button>
+
+    </div>
+
+
+    <!-- ============================================================
+         ESTADO SIN CARA
+         ============================================================ -->
+
+    <div
+      class="sin-cara"
+      *ngIf="sinCara && activa">
+
+      <ion-icon name="person-outline"></ion-icon>
+
+      <span>
+        No se detecta ninguna cara
+      </span>
+
+    </div>
+
+
+    <!-- ============================================================
+         ZONA DE ANÁLISIS
+         ============================================================ -->
+
+    <div
+      class="zona-analisis"
+      *ngIf="activa">
+
+
+      <!-- ==========================================================
+           MÉTRICAS
+           ========================================================== -->
+
+      <div class="metricas-card">
+
         <div class="metrica">
-          <span class="valor">{{ fps | number:'1.0-0' }}</span>
-          <span class="etiqueta">FPS</span>
+
+          <span class="metrica-label">
+            FPS
+          </span>
+
+          <span class="metrica-valor fps">
+            {{ fps | number:'1.0-0' }}
+          </span>
+
         </div>
-      </ion-col>
-      <ion-col size="6">
+
+
+        <div class="separador"></div>
+
+
         <div class="metrica">
-          <span class="valor">{{ msInferencia | number:'1.0-0' }}</span>
-          <span class="etiqueta">ms / inferencia</span>
+
+          <span class="metrica-label">
+            MS / INFERENCIA
+          </span>
+
+          <span class="metrica-valor inferencia">
+            {{ msInferencia | number:'1.0-0' }}
+          </span>
+
         </div>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
 
-  <ion-text color="medium" *ngIf="sinCara && activa">
-    <p class="ion-text-center">No se detecta ninguna cara</p>
-  </ion-text>
+      </div>
 
-  <!-- Resultados -->
-  <ng-container *ngIf="resultado && !sinCara">
 
-    <ion-card>
-      <ion-card-header>
-        <ion-card-subtitle>Emoción</ion-card-subtitle>
-        <ion-card-title>{{ etiqueta(resultado.emocion[0].clase) }}</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="barra" *ngFor="let p of resultado.emocion">
-          <span class="nombre">{{ etiqueta(p.clase) }}</span>
-          <div class="pista-barra">
-            <div class="relleno emocion" [style.width]="porcentaje(p)"></div>
+      <!-- ==========================================================
+           RESULTADOS CON SCROLL
+           ========================================================== -->
+
+      <div class="resultados-scroll">
+
+        <div
+          class="resultados-card"
+          *ngIf="resultado && !sinCara">
+
+
+          <!-- ======================================================
+               EMOCIÓN
+               ====================================================== -->
+
+          <div class="resultado-seccion">
+
+            <div class="seccion-titulo">
+
+              <div class="titulo-icono emocion-icon">
+
+                <ion-icon name="happy-outline"></ion-icon>
+
+              </div>
+
+              <div>
+
+                <span>
+                  Emoción
+                </span>
+
+                <strong>
+                  {{ etiqueta(resultado.emocion[0].clase) }}
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <div
+              class="barra"
+              *ngFor="let p of resultado.emocion">
+
+              <span class="nombre">
+                {{ etiqueta(p.clase) }}
+              </span>
+
+              <div class="pista-barra">
+
+                <div
+                  class="relleno emocion"
+                  [style.width]="porcentaje(p)">
+                </div>
+
+              </div>
+
+              <span class="pct">
+                {{ porcentaje(p) }}
+              </span>
+
+            </div>
+
           </div>
-          <span class="pct">{{ porcentaje(p) }}</span>
-        </div>
-      </ion-card-content>
-    </ion-card>
 
-    <ion-card>
-      <ion-card-header>
-        <ion-card-subtitle>Sexo aparente</ion-card-subtitle>
-        <ion-card-title>{{ etiqueta(resultado.sexo[0].clase) }}</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="barra" *ngFor="let p of resultado.sexo">
-          <span class="nombre">{{ etiqueta(p.clase) }}</span>
-          <div class="pista-barra">
-            <div class="relleno sexo" [style.width]="porcentaje(p)"></div>
+
+          <div class="linea"></div>
+
+
+          <!-- ======================================================
+               SEXO
+               ====================================================== -->
+
+          <div class="resultado-seccion">
+
+            <div class="seccion-titulo">
+
+              <div class="titulo-icono sexo-icon">
+
+                <ion-icon name="person-outline"></ion-icon>
+
+              </div>
+
+              <div>
+
+                <span>
+                  Sexo aparente
+                </span>
+
+                <strong>
+                  {{ etiqueta(resultado.sexo[0].clase) }}
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <div
+              class="barra"
+              *ngFor="let p of resultado.sexo">
+
+              <span class="nombre">
+                {{ etiqueta(p.clase) }}
+              </span>
+
+              <div class="pista-barra">
+
+                <div
+                  class="relleno sexo"
+                  [style.width]="porcentaje(p)">
+                </div>
+
+              </div>
+
+              <span class="pct">
+                {{ porcentaje(p) }}
+              </span>
+
+            </div>
+
           </div>
-          <span class="pct">{{ porcentaje(p) }}</span>
-        </div>
-      </ion-card-content>
-    </ion-card>
 
-    <ion-card>
-      <ion-card-header>
-        <ion-card-subtitle>Grupo etario</ion-card-subtitle>
-        <!--
-          Cuando las dos primeras clases están a menos de 10 puntos, mostrar
-          solo la ganadora transmite una certeza que el modelo no tiene.
-          Hubo casos de 47.7% vs 47.7% en la frontera de los 30 años.
-        -->
-        <ion-card-title *ngIf="!esAmbiguo(resultado.edad)">
-          {{ etiqueta(resultado.edad[0].clase) }}
-        </ion-card-title>
-        <ion-card-title *ngIf="esAmbiguo(resultado.edad)" class="ambiguo">
-          {{ etiqueta(resultado.edad[0].clase) }}
-          <span class="o">o</span>
-          {{ etiqueta(resultado.edad[1].clase) }}
-        </ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <ion-note *ngIf="esAmbiguo(resultado.edad)" color="warning">
-          Predicción ambigua: las dos clases están muy cerca.
-        </ion-note>
-        <div class="barra" *ngFor="let p of resultado.edad">
-          <span class="nombre">{{ etiqueta(p.clase) }}</span>
-          <div class="pista-barra">
-            <div class="relleno edad" [style.width]="porcentaje(p)"></div>
+
+          <div class="linea"></div>
+
+
+          <!-- ======================================================
+               EDAD
+               ====================================================== -->
+
+          <div class="resultado-seccion">
+
+            <div class="seccion-titulo">
+
+              <div class="titulo-icono edad-icon">
+
+                <ion-icon name="calendar-outline"></ion-icon>
+
+              </div>
+
+              <div>
+
+                <span>
+                  Grupo etario
+                </span>
+
+
+                <!-- Predicción normal -->
+
+                <strong
+                  *ngIf="!esAmbiguo(resultado.edad)">
+
+                  {{ etiqueta(resultado.edad[0].clase) }}
+
+                </strong>
+
+
+                <!-- Predicción ambigua -->
+
+                <strong
+                  *ngIf="esAmbiguo(resultado.edad)"
+                  class="texto-ambiguo">
+
+                  {{ etiqueta(resultado.edad[0].clase) }}
+
+                  <small>o</small>
+
+                  {{ etiqueta(resultado.edad[1].clase) }}
+
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <!-- Aviso de ambigüedad -->
+
+            <div
+              class="aviso-ambiguo"
+              *ngIf="esAmbiguo(resultado.edad)">
+
+              Predicción ambigua:
+              las dos clases están muy cerca.
+
+            </div>
+
+
+            <!-- Barras de edad -->
+
+            <div
+              class="barra"
+              *ngFor="let p of resultado.edad">
+
+              <span class="nombre">
+                {{ etiqueta(p.clase) }}
+              </span>
+
+              <div class="pista-barra">
+
+                <div
+                  class="relleno edad"
+                  [style.width]="porcentaje(p)">
+                </div>
+
+              </div>
+
+              <span class="pct">
+                {{ porcentaje(p) }}
+              </span>
+
+            </div>
+
           </div>
-          <span class="pct">{{ porcentaje(p) }}</span>
-        </div>
-      </ion-card-content>
-    </ion-card>
 
-  </ng-container>
+        </div>
+
+
+        <!-- ========================================================
+             MENSAJE SI NO HAY RESULTADOS
+             ======================================================== -->
+
+        <div
+          class="sin-resultados"
+          *ngIf="!resultado || sinCara">
+
+          <ion-icon name="scan-outline"></ion-icon>
+
+          <span>
+            Esperando detección facial...
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
 
 </ion-content>

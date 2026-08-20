@@ -1,124 +1,961 @@
-.marco {
-  position: relative;
-  width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-  aspect-ratio: 4 / 3;
-  background: #000;
-  border-radius: 12px;
-  overflow: hidden;
+/* ================================================================
+   PÁGINA
+   ================================================================ */
 
-  video,
-  canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    // Espejo: la cámara frontal se ve más natural invertida.
-    // El canvas se voltea igual para que el recuadro siga la cara.
-    transform: scaleX(-1);
-  }
+.pagina {
+  --background: #070b14;
+  --overflow: hidden;
 
-  canvas {
-    pointer-events: none;
-  }
+  color: #f5f7fb;
 }
 
-.cargando {
-  position: absolute;
-  inset: 0;
+
+/* ================================================================
+   SCROLL INTERNO DE ION-CONTENT
+   ================================================================ */
+
+.pagina::part(scroll) {
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+
+/* ================================================================
+   CONTENEDOR PRINCIPAL
+   ================================================================ */
+
+.contenido-app {
+  width: 100%;
+  max-width: 700px;
+
+  height: 100vh;
+  height: 100dvh;
+
+  margin: 0 auto;
+
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+
+  box-sizing: border-box;
+
   display: flex;
   flex-direction: column;
+
+  overflow: hidden;
+}
+
+
+/* ================================================================
+   ENCABEZADO
+   ================================================================ */
+
+.encabezado {
+  width: 100%;
+
+  flex: 0 0 auto;
+
+  text-align: center;
+
+  padding: 12px 20px 8px;
+
+  box-sizing: border-box;
+}
+
+
+.icono-app {
+  width: 36px;
+  height: 36px;
+
+  margin: 0 auto 2px;
+
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.75);
 
-  p {
-    margin: 0;
-    font-size: 0.9rem;
-  }
+  color: #287cff;
+
+  font-size: 1.75rem;
 }
 
-.controles {
+
+.encabezado h1 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: 1.75rem;
+  font-weight: 700;
+
+  line-height: 1.15;
+
+  letter-spacing: -0.02em;
+}
+
+
+.encabezado p {
+  margin: 5px 0 0;
+
+  color: #9ca5b5;
+
+  font-size: 0.88rem;
+
+  line-height: 1.35;
+}
+
+
+/* ================================================================
+   MENSAJES
+   ================================================================ */
+
+.mensaje-error,
+.mensaje-aviso {
+  width: calc(100% - 32px);
+  max-width: 640px;
+
+  margin: 0 auto 8px;
+
+  padding: 10px 13px;
+
+  box-sizing: border-box;
+
   display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  border-radius: 12px;
+
+  flex: 0 0 auto;
+}
+
+
+.mensaje-error {
+  background: rgba(239, 51, 64, 0.12);
+
+  border: 1px solid rgba(239, 51, 64, 0.25);
+
+  color: #ff7b83;
+}
+
+
+.mensaje-error ion-icon,
+.mensaje-aviso ion-icon {
+  font-size: 1.25rem;
+
+  flex-shrink: 0;
+}
+
+
+.mensaje-error strong {
+  display: block;
+
+  color: #ff7b83;
+
+  margin-bottom: 2px;
+}
+
+
+.mensaje-error p {
+  margin: 0;
+
+  font-size: 0.76rem;
+}
+
+
+.mensaje-aviso {
+  background: rgba(255, 196, 9, 0.1);
+
+  border: 1px solid rgba(255, 196, 9, 0.2);
+
+  color: #ffc409;
+
+  font-size: 0.78rem;
+}
+
+
+/* ================================================================
+   CÁMARA
+   ================================================================ */
+
+.camera-container {
+  width: calc(100% - 32px);
+  max-width: 640px;
+
+  margin: 4px auto 0;
+
+  flex: 0 0 auto;
+}
+
+
+.camera-frame {
+  position: relative;
+
+  width: 100%;
+
+  aspect-ratio: 4 / 3;
+
+  background:
+    radial-gradient(
+      circle at center,
+      #171d29 0%,
+      #0e131d 65%,
+      #090d15 100%
+    );
+
+  border-radius: 18px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(255, 255, 255, 0.09);
+
+  box-shadow:
+    0 14px 35px rgba(0, 0, 0, 0.30);
+}
+
+
+.camera-frame video,
+.camera-frame canvas {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  transform: scaleX(-1);
+}
+
+
+.camera-frame canvas {
+  pointer-events: none;
+}
+
+
+/* ================================================================
+   PLACEHOLDER
+   ================================================================ */
+
+.camera-placeholder {
+  position: absolute;
+
+  inset: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
   justify-content: center;
-  margin: 16px 0;
+
+  text-align: center;
+
+  color: #9ca5b5;
+
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(30, 39, 55, 0.65),
+      rgba(8, 12, 20, 0.90)
+    );
 }
 
-.aviso {
+
+.camera-placeholder-icon {
+  width: 70px;
+  height: 70px;
+
+  margin-bottom: 12px;
+
   display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 20px;
+
+  color: #287cff;
+
+  background: rgba(40, 124, 255, 0.09);
+
+  border: 1px solid rgba(40, 124, 255, 0.20);
+
+  font-size: 2.8rem;
+}
+
+
+.camera-placeholder p {
+  margin: 0;
+
+  font-size: 0.88rem;
+
+  line-height: 1.4;
+}
+
+
+/* ================================================================
+   LOADING
+   ================================================================ */
+
+.camera-loading {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 5;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  flex-direction: column;
+
+  gap: 10px;
+
+  background: rgba(5, 8, 14, 0.82);
+
+  color: #ffffff;
+}
+
+
+.camera-loading ion-spinner {
+  --color: #287cff;
+}
+
+
+/* ================================================================
+   BOTONES
+   ================================================================ */
+
+.control-principal {
+  width: calc(100% - 48px);
+  max-width: 640px;
+
+  margin: 10px auto 0;
+
+  flex: 0 0 auto;
+}
+
+
+/* ------------------------------------------------
+   INICIAR CÁMARA
+   ------------------------------------------------ */
+
+ion-button.boton-iniciar {
+  --background: #287cff !important;
+  --background-hover: #3b8aff !important;
+  --background-activated: #1766df !important;
+
+  --color: #ffffff !important;
+
+  --border-radius: 15px !important;
+
+  --box-shadow:
+    0 8px 25px rgba(40, 124, 255, 0.45) !important;
+
+  height: 54px;
+
+  margin: 0;
+
+  font-size: 1rem;
+
+  font-weight: 700;
+
+  text-transform: none;
+
+  letter-spacing: 0;
+}
+
+
+/* ------------------------------------------------
+   DETENER ANÁLISIS
+   ------------------------------------------------ */
+
+ion-button.boton-detener {
+  --background: #ef3340 !important;
+  --background-hover: #f34b56 !important;
+  --background-activated: #c92331 !important;
+
+  --color: #ffffff !important;
+
+  --border-radius: 15px !important;
+
+  --box-shadow:
+    0 8px 25px rgba(239, 51, 64, 0.38) !important;
+
+  height: 54px;
+
+  margin: 0;
+
+  font-size: 1rem;
+
+  font-weight: 700;
+
+  text-transform: none;
+
+  letter-spacing: 0;
+}
+
+
+ion-button.boton-iniciar ion-icon,
+ion-button.boton-detener ion-icon {
+  font-size: 1.35rem;
+}
+
+
+/* ================================================================
+   SIN CARA
+   ================================================================ */
+
+.sin-cara {
+  width: calc(100% - 48px);
+  max-width: 640px;
+
+  margin: 6px auto;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  color: #9ca5b5;
+
+  font-size: 0.82rem;
+
+  flex: 0 0 auto;
+}
+
+
+.sin-cara ion-icon {
+  font-size: 1.05rem;
+}
+
+
+/* ================================================================
+   ZONA DE ANÁLISIS
+   ================================================================ */
+
+.zona-analisis {
+  width: 100%;
+
+  flex: 1 1 0;
+
+  min-height: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  overflow: hidden;
+}
+
+
+/* ================================================================
+   MÉTRICAS
+   ================================================================ */
+
+.metricas-card {
+  width: calc(100% - 32px);
+  max-width: 640px;
+
+  margin: 8px auto 0;
+
+  padding: 11px 10px;
+
+  box-sizing: border-box;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  background: #111722;
+
+  border: 1px solid rgba(255, 255, 255, 0.09);
+
+  border-radius: 16px;
+
+  flex: 0 0 auto;
+}
+
+
+.metrica {
+  flex: 1;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+}
+
+
+.metrica-label {
+  margin-bottom: 3px;
+
+  color: #9ca5b5;
+
+  font-size: 0.65rem;
+
+  letter-spacing: 0.05em;
+}
+
+
+.metrica-valor {
+  font-size: 1.6rem;
+
+  font-weight: 700;
+
+  line-height: 1;
+}
+
+
+.metrica-valor.fps {
+  color: #287cff;
+}
+
+
+.metrica-valor.inferencia {
+  color: #2dd36f;
+}
+
+
+.separador {
+  width: 1px;
+
+  height: 36px;
+
+  background: rgba(255, 255, 255, 0.1);
+}
+
+
+/* ================================================================
+   SCROLL DE RESULTADOS
+   ================================================================ */
+
+.resultados-scroll {
+  width: 100%;
+
+  flex: 1 1 0;
+
+  min-height: 0;
+
+  max-height: 100%;
+
+  overflow-y: scroll !important;
+  overflow-x: hidden;
+
+  padding-top: 2px;
+  padding-bottom: 20px;
+
+  box-sizing: border-box;
+
+  -webkit-overflow-scrolling: touch;
+
+  overscroll-behavior-y: contain;
+
+  touch-action: pan-y;
+
+  scrollbar-width: thin;
+}
+
+
+/* ================================================================
+   RESULTADOS
+   ================================================================ */
+
+.resultados-card {
+  width: calc(100% - 32px);
+  max-width: 640px;
+
+  margin: 8px auto 12px;
+
+  padding: 17px 16px;
+
+  box-sizing: border-box;
+
+  background: #111722;
+
+  border: 1px solid rgba(255, 255, 255, 0.09);
+
+  border-radius: 18px;
+
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+
+.resultado-seccion {
+  padding: 1px 0;
+}
+
+
+/* ================================================================
+   SIN RESULTADOS
+   ================================================================ */
+
+.sin-resultados {
+  width: calc(100% - 32px);
+
+  min-height: 100px;
+
+  margin: 10px auto;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  flex-direction: column;
+
+  gap: 8px;
+
+  color: #9ca5b5;
+
+  font-size: 0.82rem;
+}
+
+
+.sin-resultados ion-icon {
+  font-size: 1.8rem;
+
+  color: #586174;
+}
+
+
+/* ================================================================
+   TÍTULOS
+   ================================================================ */
+
+.seccion-titulo {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
   margin-bottom: 12px;
 }
 
-.pista {
-  font-size: 0.85rem;
-  opacity: 0.8;
-}
 
-.metricas .metrica {
+.titulo-icono {
+  width: 34px;
+  height: 34px;
+
+  flex-shrink: 0;
+
   display: flex;
-  flex-direction: column;
+
   align-items: center;
+  justify-content: center;
 
-  .valor {
-    font-size: 1.6rem;
-    font-weight: 700;
-    line-height: 1.1;
-  }
+  border-radius: 10px;
 
-  .etiqueta {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    opacity: 0.6;
-  }
+  font-size: 1.2rem;
 }
+
+
+.emocion-icon {
+  color: #287cff;
+
+  background: rgba(40, 124, 255, 0.10);
+}
+
+
+.sexo-icon {
+  color: #8b7cf6;
+
+  background: rgba(139, 124, 246, 0.10);
+}
+
+
+.edad-icon {
+  color: #2dd36f;
+
+  background: rgba(45, 211, 111, 0.10);
+}
+
+
+.seccion-titulo span {
+  display: block;
+
+  color: #ffffff;
+
+  font-size: 0.95rem;
+
+  font-weight: 600;
+}
+
+
+.seccion-titulo strong {
+  display: block;
+
+  margin-top: 2px;
+
+  color: #9ca5b5;
+
+  font-size: 0.78rem;
+
+  font-weight: 400;
+}
+
+
+.texto-ambiguo small {
+  margin: 0 3px;
+
+  opacity: 0.6;
+}
+
+
+/* ================================================================
+   BARRAS
+   ================================================================ */
 
 .barra {
   display: grid;
-  grid-template-columns: 8.5rem 1fr 3.5rem;
+
+  grid-template-columns:
+    minmax(88px, 0.95fr)
+    minmax(80px, 2fr)
+    42px;
+
   align-items: center;
+
   gap: 8px;
-  margin-bottom: 6px;
-  font-size: 0.85rem;
 
-  .nombre {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  margin-bottom: 8px;
 
-  .pista-barra {
-    height: 8px;
-    background: var(--ion-color-light-shade);
-    border-radius: 4px;
-    overflow: hidden;
-  }
-
-  .relleno {
-    height: 100%;
-    border-radius: 4px;
-    // La barra se anima al cambiar de valor; sin esto, con ~4 actualizaciones
-    // por segundo, los saltos se ven bruscos.
-    transition: width 180ms ease-out;
-
-    &.emocion { background: var(--ion-color-primary); }
-    &.sexo    { background: var(--ion-color-tertiary); }
-    &.edad    { background: var(--ion-color-success); }
-  }
-
-  .pct {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    opacity: 0.7;
-  }
+  font-size: 0.76rem;
 }
 
-.ambiguo .o {
-  font-weight: 400;
-  opacity: 0.55;
-  margin: 0 4px;
+
+.nombre {
+  color: #d7dce5;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+
+.pista-barra {
+  width: 100%;
+
+  height: 7px;
+
+  background: #202735;
+
+  border-radius: 999px;
+
+  overflow: hidden;
+}
+
+
+.relleno {
+  height: 100%;
+
+  min-width: 2px;
+
+  border-radius: 999px;
+
+  transition: width 180ms ease-out;
+}
+
+
+.relleno.emocion {
+  background: #287cff;
+}
+
+
+.relleno.sexo {
+  background: #8b7cf6;
+}
+
+
+.relleno.edad {
+  background: #2dd36f;
+}
+
+
+.pct {
+  text-align: right;
+
+  color: #aeb6c5;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ================================================================
+   SEPARADORES
+   ================================================================ */
+
+.linea {
+  width: 100%;
+
+  height: 1px;
+
+  margin: 16px 0;
+
+  background: rgba(255, 255, 255, 0.07);
+}
+
+
+/* ================================================================
+   AMBIGUO
+   ================================================================ */
+
+.aviso-ambiguo {
+  margin: -4px 0 10px;
+
+  padding: 7px 9px;
+
+  border-radius: 8px;
+
+  color: #ffc409;
+
+  background: rgba(255, 196, 9, 0.08);
+
+  font-size: 0.72rem;
+}
+
+
+/* ================================================================
+   SCROLLBAR
+   ================================================================ */
+
+.resultados-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+
+.resultados-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+
+.resultados-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.20);
+
+  border-radius: 999px;
+}
+
+
+/* ================================================================
+   TELÉFONOS PEQUEÑOS
+   ================================================================ */
+
+@media (max-height: 700px) {
+
+  .encabezado {
+    padding-top: 7px;
+    padding-bottom: 5px;
+  }
+
+
+  .icono-app {
+    display: none;
+  }
+
+
+  .encabezado h1 {
+    font-size: 1.5rem;
+  }
+
+
+  .encabezado p {
+    margin-top: 3px;
+
+    font-size: 0.78rem;
+  }
+
+
+  .camera-container {
+    margin-top: 2px;
+  }
+
+
+  .camera-frame {
+    border-radius: 14px;
+  }
+
+
+  .control-principal {
+    margin-top: 7px;
+  }
+
+
+  ion-button.boton-iniciar,
+  ion-button.boton-detener {
+    height: 50px;
+  }
+
+
+  .metricas-card {
+    margin-top: 6px;
+
+    padding: 9px;
+  }
+
+
+  .metrica-valor {
+    font-size: 1.45rem;
+  }
+
+
+  .resultados-card {
+    margin-top: 7px;
+
+    padding: 14px;
+  }
+
+}
+
+
+/* ================================================================
+   TELÉFONOS MUY PEQUEÑOS
+   ================================================================ */
+
+@media (max-height: 620px) {
+
+  .encabezado h1 {
+    font-size: 1.35rem;
+  }
+
+
+  .camera-frame {
+    aspect-ratio: 16 / 10;
+  }
+
+
+  ion-button.boton-iniciar,
+  ion-button.boton-detener {
+    height: 46px;
+
+    font-size: 0.9rem;
+  }
+
+
+  .metricas-card {
+    margin-top: 5px;
+
+    padding: 7px;
+  }
+
+
+  .metrica-label {
+    font-size: 0.6rem;
+  }
+
+
+  .metrica-valor {
+    font-size: 1.3rem;
+  }
+
 }
